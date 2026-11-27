@@ -2016,8 +2016,23 @@ function mostrarFalhaCarga() {
 // Se o script ou a API falharem, o app segue normal: erro nosso nunca tranca o aluno fora do treino.
 let _qualifTentou = false;
 let _qualifBanner = false;   // quem já era aluno antes de ligar: banner na aba TREINO, abre a mesma tela no toque
+// Reconvite (GH 26/11, "2a"): quem abriu o app depois de 05/11 e pulou a anamnese volta a ver a tela na
+// abertura, com "Agora não". A API diz quem está na lista; aqui conto: até 3 vezes, com 2 dias entre elas.
+function _podeReconvite() {
+  try {
+    const r = JSON.parse(localStorage.getItem('gh_qualifReconv') || '{}');
+    return (Number(r.n) || 0) < 3 && Date.now() - (Number(r.t) || 0) > 2 * 86400000;
+  } catch (e) { return false; }
+}
+function _marcaReconvite() {
+  try {
+    const r = JSON.parse(localStorage.getItem('gh_qualifReconv') || '{}');
+    localStorage.setItem('gh_qualifReconv', JSON.stringify({ n: (Number(r.n) || 0) + 1, t: Date.now() }));
+  } catch (e) {}
+}
 function _qualifOpts(extra) {
   return Object.assign({ api: API_BASE, de: 'peitao', token: state.user && state.user.token,
+    reconvite: _podeReconvite(), onReconvite: _marcaReconvite,
     onBanner: function () { _qualifBanner = true; if (state.tab === 'peito') renderPeito(); },
     onFim: function (respondeu) { if (respondeu) { _qualifBanner = false; if (state.tab === 'peito') renderPeito(); } } }, extra || {});
 }
@@ -2497,7 +2512,7 @@ function fbNota(n) {
 }
 async function enviarFeedback() {
   const v = id => (document.getElementById(id)?.value || '').trim();
-  const corpo = { falta: v('fbFalta'), atrapalha: v('fbAtrapalha'), gosta: v('fbGosta'), nota: _fbNota, de: _fbDe, versao: 'v164' };
+  const corpo = { falta: v('fbFalta'), atrapalha: v('fbAtrapalha'), gosta: v('fbGosta'), nota: _fbNota, de: _fbDe, versao: 'v165' };
   if (!corpo.falta && !corpo.atrapalha && !corpo.gosta) { showToast('Escreve pelo menos uma resposta 🙂'); return; }
   const btn = document.getElementById('fbEnviar');
   btn.disabled = true; btn.textContent = 'Enviando...';
