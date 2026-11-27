@@ -1,4 +1,4 @@
-const CACHE_NAME = 'peitao-de-pombo-v165';
+const CACHE_NAME = 'peitao-de-pombo-v166';
 const ASSETS = [
   './',
   './index.html',
